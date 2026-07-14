@@ -14,6 +14,14 @@
       --sw-accent: #9B7EBD;      /* per-section accents override this at runtime */
     }
   </style>
+  <!-- Analytics (optional). Either (a) paste your GA4 / GTM snippet here and pass
+       `analytics: { ga4: true }` below, or (b) omit this and pass
+       `analytics: { ga4: 'G-XXXXXXX' }` and the engine injects gtag for you.
+       Full event schema + validation-gate mapping in references/integrations.md.
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXX"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
+    gtag('js',new Date());gtag('config','G-XXXXXXX');</script>
+  -->
 </head>
 <body>
   <div id="top"></div>
@@ -37,10 +45,25 @@
   <script>
     mountScrollWorld(document.getElementById('world'), {
       brand: { name: 'BRAND', href: '#top' },
-      cta: { label: 'Order now', href: '#finale' },
+      cta: { label: 'Order now', href: '#book' },   // '#book' opens the booking modal (capture); use '#finale' to just scroll
       hint: 'scroll to fly in',
       diveScroll: 1.3,
       connScroll: 0.9,
+
+      // ---- Conversion (all opt-in; delete any block to disable it). See integrations.md.
+      analytics: { ga4: 'G-XXXXXXX' },   // or `true` if you placed the GA4/GTM snippet in <head>
+      audio: { unmuteLabel: 'Play sound', onLabel: 'Mute' /* , entry: 'assets/aud/entry.mp3' */ },  // + per-section `audio:'…mp3'` (bed) & `sfx:[…]` (one-shots)
+      capture: {                         // opens a full-size BOOKING MODAL from any #book CTA (top + finale); whole calendar shows
+        heading: 'Start here',
+        note: 'Leave your details and we’ll be in touch.',
+        // Option A — embed a GHL form or booking calendar (fills the modal):
+        // mode: 'embed', embedUrl: 'https://api.leadconnectorhq.com/widget/booking/XXXX',
+        // Option B — inline form → GHL inbound webhook (source-tagged into your pipeline):
+        mode: 'inline',
+        webhookUrl: 'https://services.leadconnectorhq.com/hooks/XXXX/webhook-trigger/XXXX',
+        source: 'scroll-world',
+        thankYou: 'Got it — we’ll reach out shortly.',
+      },
       sections: [
         // One object per scene, in order. `accent` colours the copy/route for that scene.
         // First section is the hero (its copy greets on landing); last carries the CTA.
@@ -51,11 +74,14 @@
           clip: 'assets/vid/sceneA.mp4',
           clipMobile: 'assets/vid/sceneA-m.mp4',       // mobile tiers only: 720p -g 4 encode, served on phone-class screens
           posterMobile: 'assets/sceneA-poster-m.webp', // mobile encode's extracted first frame (pipeline §6)
+          // audio: 'assets/aud/sceneA.mp3',           // opt-in: narration/ambient, fades with this scene (integrations.md)
+          // sfx: [{ at: 0.5, src: 'assets/aud/cue.mp3', gain: 0.8 }],  // one-shots fired once as scroll crosses `at` (unmute-gated)
           accent: '#8FB98A',
           // scroll: 1.6, linger: 0.45,  // optional pacing: longer dwell; camera settles mid-scene
           eyebrow: 'Value prop label',
           title: 'The hero line.',
           body: 'One plain-spoken sentence about this stage.',
+          // insight: 'A smaller second beat that fades in at the linger midpoint.',
           tags: ['Proof', 'Proof', 'Proof'],
         },
         // …middle scenes…
@@ -71,7 +97,7 @@
           title: 'One perfect thing.',
           body: 'The payoff sentence.',
           tags: [],
-          cta: { primary: { label: 'Get started', href: '#' },
+          cta: { primary: { label: 'Get started', href: '#book' },   // '#book' → booking modal
                  secondary: { label: 'See more', href: '#' } },
         },
       ],

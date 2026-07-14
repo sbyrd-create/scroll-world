@@ -70,13 +70,41 @@ links); the engine hides it on mount.
   decoder seeks) documented as the upgrade path when video scrubbing isn't smooth
   enough.
 
+## 6. Conversion layer (so the page isn't a dead end)
+
+The flight now wires opt-in conversion — omit any block and the page behaves exactly as
+before. Full recipes in `references/integrations.md`.
+
+- **GA4 flight analytics** — `analytics:{ga4}` emits `sw_scene_view / scroll_depth /
+  cta_click / lead_submit / flight_complete` (→ gtag or GTM dataLayer). These map onto the
+  completion + engagement validation gates.
+- **GHL lead capture** — `capture:{mode:'embed'|'inline', …}`: an embedded GHL form/booking
+  widget, or an on-brand inline form POSTing to a GHL inbound webhook (honeypot-guarded,
+  UTM + source-tagged). No API key ever ships — the webhook URL is the only credential.
+- **ElevenLabs scroll audio** — per-section `audio:'…mp3'` whose volume tracks scene
+  opacity (cross-fades with the flight), behind a tap-to-unmute toggle (autoplay law).
+
+## 7. v1.1 — booking modal, one-shot SFX, insight beats
+
+- **Booking modal** — `capture` now opens a centered, full-size modal from any `#book` CTA
+  (top + finale) instead of a cramped inline panel, so the whole calendar shows. Esc /
+  backdrop / ✕ close; the widget lazy-loads on first open; fires `sw_booking_open`.
+- **`sfx:[{at,src,gain}]`** — per-section one-shot cues that fire once as scroll crosses a
+  threshold `at` (either direction), unmute-gated (`new Audio()` pool).
+- **`insight:'…'`** — a second, smaller copy beat that fades in at the linger midpoint.
+- **`audio.entry`** — a theme that plays once on first unmute.
+
 ## Engine config — new optional fields
 
 ```js
 scrollMobileFactor: 1.2,          // mobile scroll-run multiplier
-sections: [{ poster, posterMobile, /* + everything upstream */ }],
+analytics: { ga4:'G-…' },         // flight events → validation gates
+capture:  { mode:'embed', embedUrl:'…' },   // booking MODAL from any #book CTA
+audio:    { unmuteLabel:'Play sound', entry:'…mp3' },   // + per-section audio (bed) & sfx
+sections: [{ poster, posterMobile, audio, sfx:[{at,src,gain}], insight, /* + upstream */ }],
 // data-sw-seo block in the container = crawlable copy, hidden on mount
 ```
 
 All verified headless (Chromium): desktop / phone / tablet / data-saver / Low Power
-Mode scenarios, plus SEO-hide, poster preference, and scroll-factor math.
+Mode scenarios, plus SEO-hide, poster preference, scroll-factor math, and (v1.1) the
+booking modal, SFX threshold-crossing, and insight fade — driven via chrome-devtools MCP.
